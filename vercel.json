@@ -2,5 +2,12 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "node check.mjs",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/Ashish_Yadav_Resume.pdf",
+      "destination": "/Ashish_Yadav_SDE.pdf",
+      "permanent": false
+    }
+  ]
 }

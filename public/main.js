@@ -289,9 +289,12 @@ function drawPreview(index,step){
   ]
   preview.innerHTML=samples[index]
 }
+document.querySelector('a[href="#arcade"]').addEventListener('click', event=>{
+  if(!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) selectProject(6)
+})
 selectProject(location.hash==='#arcade'?6:0)
 window.addEventListener('hashchange',()=>{
-  if(location.hash==='#arcade'){
+  if(location.hash==='#arcade' && document.querySelector('#arcade').hidden){
     selectProject(6)
     document.querySelector('#arcade').scrollIntoView()
   }
