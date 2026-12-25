@@ -1,0 +1,30 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rolling Quest 3D</title>
+<style>
+body{margin:0;background:#10162b;color:white;overflow:hidden;font:16px system-ui}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#status{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#10162b;padding:24px}
+progress{margin:20px auto;accent-color:#6494ff}
+</style>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="status">Loading Rolling Quest…<progress></progress></div>
+<script src="pack.js"></script>
+<script src="game.js"></script>
+<script>
+window.addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage('close-quest','*')})
+const screenStatus=document.getElementById('status')
+const nativeFetch=window.fetch.bind(window)
+window.fetch=async function(url,options){
+ const file=String(url.url||url).split('/').pop()
+ if(!bundle[file])return nativeFetch(url,options)
+ const data=Uint8Array.fromBase64?Uint8Array.fromBase64(bundle[file]):Uint8Array.from(atob(bundle[file]),c=>c.charCodeAt(0))
+ const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
+ return new Response(stream,{headers:{'Content-Type':file.endsWith('wasm')?'application/wasm':'application/octet-stream'}})
+}
+const engine=new Engine({executable:'game',canvas:document.querySelector('canvas'),canvasResizePolicy:2,focusCanvas:true,persistentPaths:[],fileSizes:{'game.pck':503736,'game.wasm':39514754}})
+engine.startGame().then(()=>{
+ screenStatus.remove()
+ document.querySelector('canvas').focus()
+}).catch(error=>{console.error(error);screenStatus.textContent='Unable to start. Please use a browser with WebGL 2 enabled.'})
+</script>
