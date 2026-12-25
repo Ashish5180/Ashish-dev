@@ -250,7 +250,7 @@ function selectProject(i){
   steps.hidden=i>=4
   if(i>=4){
     destination.href=project[5]
-    destination.textContent='View code ↗'
+    destination.innerHTML='View code <svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#icon-ArrowUpRight"/></svg>'
     story.textContent=project[4]
     drawPreview(i,0)
     return
@@ -275,17 +275,17 @@ function drawPreview(index,step){
   const panel=(title,body)=>'<div class="sample"><b>'+title+'</b>'+body+'</div>'
   const progress=(n)=>'<div class="meter"><i style="width:'+n+'%"></i></div>'
   const samples=[
-    panel('✳　Agent run #0128',[
+    panel('<svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#icon-Workflow"/></svg> Agent run #0128',[
       'Weekly report <em>Scheduled</em>'+progress(20)+'<small>Next run　·　Monday, 09:00</small>',
       'Publish report? <em>Review</em>'+progress(55)+'<small>Waiting for human approval</small>',
       'Report published <em>Complete</em>'+progress(100)+'<small>3 steps recorded</small>'
     ][step]),
-    panel('↗　Release v2.4', ['Pilot audience · 1%','Rolling out · 25%','Previous version restored'][step]+
+    panel('<svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#icon-Rocket"/></svg> Release v2.4', ['Pilot audience · 1%','Rolling out · 25%','Previous version restored'][step]+
       '<div class="chart">'+[24,32,30,40,36,45,48,52,58,65,70,79,90,94,95,98].map((h,k)=>'<i style="height:'+(step===2&&k>10?25:h)+'%;opacity:'+(k>[2,10,15][step]?.25:1)+'"></i>').join('')+'</div>'),
-    panel('◉　SketchTalk','<div class="wave">'+[12,23,14,30,38,22,14,7,20,32,26,12,20,38,14,8,22,15,12,25,18,32,17,14].map(h=>'<i style="height:'+h+'px"></i>').join('')+'</div>'+['“Add Redis after the API”','Checking connections…','API　 ─────→　 Redis'][step]),
-    panel('›_　Trace replay','<code>$ trace --seed 024<br>'+['Network delay injected','40 events → 5 causes','Failure reproduced'][step]+'</code>'),
-    panel('✉　Delivery queue','<div class="sample-row">Welcome email <em>Sent</em></div><div class="sample-row">Follow-up <em>Queued</em></div>'),
-    panel('◈　Message router','<div class="sample-row">Meeting at 3 pm <em>Notify</em></div><div class="sample-row">12 photos <em>Digest</em></div>')
+    panel('<svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#icon-AudioLines"/></svg> SketchTalk','<div class="wave">'+[12,23,14,30,38,22,14,7,20,32,26,12,20,38,14,8,22,15,12,25,18,32,17,14].map(h=>'<i style="height:'+h+'px"></i>').join('')+'</div>'+['“Add Redis after the API”','Checking connections…','API　 ─────→　 Redis'][step]),
+    panel('<svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#icon-Terminal"/></svg> Trace replay','<code>$ trace --seed 024<br>'+['Network delay injected','40 events, 5 causes','Failure reproduced'][step]+'</code>'),
+    panel('<svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#icon-Mail"/></svg> Delivery queue','<div class="sample-row">Welcome email <em>Sent</em></div><div class="sample-row">Follow-up <em>Queued</em></div>'),
+    panel('<svg aria-hidden="true" class="glyph" viewBox="0 0 24 24"><use href="#icon-Route"/></svg> Message router','<div class="sample-row">Meeting at 3 pm <em>Notify</em></div><div class="sample-row">12 photos <em>Digest</em></div>')
   ]
   preview.innerHTML=samples[index]
 }
@@ -371,3 +371,22 @@ for (const event of ['pointerenter','pointerleave','focusin','focusout','click']
 album.addEventListener('close', schedulePrints)
 document.addEventListener('visibilitychange', schedulePrints)
 motion.addEventListener('change', schedulePrints)
+
+const deck = document.querySelector('.captures')
+function fanPhones(){
+  if(!motion.matches) return
+  deck.classList.remove('stacked','dealing')
+  void deck.offsetWidth
+  deck.classList.add('dealing')
+}
+if(motion.matches && 'IntersectionObserver' in window){
+  deck.classList.add('ready','stacked')
+  const watchDeck = new IntersectionObserver(([entry])=>{
+    if(entry.isIntersecting){
+      watchDeck.disconnect()
+      fanPhones()
+    }
+  },{threshold:.32})
+  watchDeck.observe(deck)
+  deck.addEventListener('click',fanPhones)
+}

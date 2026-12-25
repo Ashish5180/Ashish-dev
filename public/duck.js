@@ -54,7 +54,8 @@
  }
  function hud(){
    score.textContent=points+' pts'
-   health.textContent='♥ '.repeat(lives)
+   health.setAttribute('aria-label', lives + (lives === 1 ? ' life' : ' lives'))
+   Array.from(health.children).forEach((heart,i)=>heart.style.display=i<lives?'':'none')
  }
  function rect(x,y,w,h,c,r=0){
    ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()
