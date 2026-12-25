@@ -274,8 +274,8 @@ nav{white-space:nowrap;gap:1.2cqw}
 .pitch a{margin-left:1em;display:inline-block}
 .pitch a:hover{color:white;text-decoration:underline}
 .captures{position:relative;height:100%;min-height:39cqw}
-.phone{position:absolute;top:21%;left:10%;width:36%;aspect-ratio:1/2.065;border-radius:16% / 7.75%;background:linear-gradient(113deg,#b7b5b4,#383b42 16%,#dce0e4 38%,#777880 64%,#202226);rotate:-15deg;box-shadow:inset 0 0 0 1px #262832,0 16px 35px #08194470}
-.phone:nth-child(2){rotate:15deg;left:54%}
+.phone{position:absolute;top:21%;left:10%;width:36%;aspect-ratio:1/2.065;border-radius:16% / 7.75%;background:linear-gradient(113deg,#b7b5b4,#383b42 16%,#dce0e4 38%,#777880 64%,#202226);box-shadow:inset 0 0 0 1px #262832,0 16px 35px #08194470}
+.phone:nth-child(2){left:54%}
 .phone:nth-child(3){left:29%;top:9%;width:42%}
 .glass{position:absolute;inset:.65% 1.35%;border-radius:15.5% / 7.5%;background:#050508;overflow:hidden}
 .glass:before{content:"";position:absolute;inset:1.3% 2.6%;border-radius:14% / 6.8%;background:linear-gradient(#99caf7,#abd6fb 11%,#f5fcff)}
@@ -450,26 +450,14 @@ dialog button .glyph{font-size:19px}
  .ending{font-size:13px;gap:6px}
 }
 
-/* The centre screen lifts while the two rear phones swing out. */
-.replay{display:none;position:absolute;inset:0 0 auto auto;width:48px;height:48px;background:none;color:white;border:0;font-size:18px}
-.replay:focus-visible{outline:2px solid white;outline-offset:-6px;border-radius:50%}
-@media(prefers-reduced-motion:no-preference){
- .captures.ready .replay{display:block}
- .captures.ready{cursor:pointer}
- .captures.stacked .phone:not(:nth-child(3)){left:32%;top:18%;rotate:0deg}
- .captures.stacked .phone:nth-child(3){translate:0 7%;scale:.93}
- .captures.dealing .phone{animation:spread .88s cubic-bezier(.2,.78,.21,1) both}
- .captures.dealing .phone:first-child{--start:61.11%;--overshoot:-3%;--tilt:-16deg}
- .captures.dealing .phone:nth-child(2){--start:-61.11%;--overshoot:3%;--tilt:16deg;animation-delay:75ms}
- .captures.dealing .phone:nth-child(3){animation:lift-phone .8s cubic-bezier(.22,.8,.25,1) both}
+/* Translate from a shared centre line, then tilt each outer phone outward. */
+.captures{--spread:1;--closed:calc(1 - var(--spread))}
+.phone:first-child,.phone:nth-child(2){
+  --side:1;
+  transform:translate(calc(var(--side) * 61.1111% * var(--closed)),calc(-6% * var(--closed)))
+            rotate(calc(var(--side) * -15deg * var(--spread)));
 }
-@keyframes spread{
- 0%,12%{translate:var(--start) -4%;rotate:0deg}
- 78%{translate:var(--overshoot) -1%;rotate:var(--tilt)}
- 100%{translate:0 0}
-}
-@keyframes lift-phone{
- from{translate:0 7%;scale:.93}
- 65%{translate:0 -1.5%;scale:1.01}
- to{translate:0 0;scale:1}
+.phone:nth-child(2){--side:-1}
+.phone:nth-child(3){
+  transform:translateY(calc(7% * var(--closed))) scale(calc(1 - .07 * var(--closed)));
 }

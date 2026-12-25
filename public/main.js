@@ -48,8 +48,9 @@ const reveal = new IntersectionObserver(entries=>{
     reveal.unobserve(entry.target)
   }
 })
-document.querySelectorAll('.spotlight, .lab, .split article, .pulls a, #about > *, .results div, #life > *, #arcade, .network').forEach(el=>reveal.observe(el))
+document.querySelectorAll('.lab, .split article, .pulls a, #about > *, .results div, #life > *, #arcade, .network').forEach(el=>reveal.observe(el))
 
+const deck = document.querySelector('.captures')
 const root = document.documentElement
 const logo = document.querySelector('.logo')
 const header = document.querySelector('header')
@@ -66,6 +67,13 @@ function updateScroll(){
   if(read>.999) active=links.length-1
   const shift = distance(scrollY/hero.offsetHeight,0,1)
 
+  // Measure the stationary container so the transforms never affect progress.
+  const deckTop = deck.getBoundingClientRect().top
+  const closedAt = innerHeight * .92
+  const openAt = Math.max(header.offsetHeight, innerHeight * .28)
+  const spread = distance((closedAt - deckTop) / Math.max(1, closedAt - openAt), 0, 1)
+
+  deck.style.setProperty('--spread', motion.matches ? spread : 1)
   header.style.setProperty('--read',read)
   links.forEach((link,i)=>{
     if(i===active) link.setAttribute('aria-current','location')
@@ -79,6 +87,8 @@ function schedule(){
   queued=true
 }
 addEventListener('scroll',schedule,{passive:true})
+addEventListener('resize',schedule)
+addEventListener('pageshow',schedule)
 new ResizeObserver(schedule).observe(document.body)
 motion.addEventListener('change',schedule)
 updateScroll()
@@ -371,22 +381,3 @@ for (const event of ['pointerenter','pointerleave','focusin','focusout','click']
 album.addEventListener('close', schedulePrints)
 document.addEventListener('visibilitychange', schedulePrints)
 motion.addEventListener('change', schedulePrints)
-
-const deck = document.querySelector('.captures')
-function fanPhones(){
-  if(!motion.matches) return
-  deck.classList.remove('stacked','dealing')
-  void deck.offsetWidth
-  deck.classList.add('dealing')
-}
-if(motion.matches && 'IntersectionObserver' in window){
-  deck.classList.add('ready','stacked')
-  const watchDeck = new IntersectionObserver(([entry])=>{
-    if(entry.isIntersecting){
-      watchDeck.disconnect()
-      fanPhones()
-    }
-  },{threshold:.32})
-  watchDeck.observe(deck)
-  deck.addEventListener('click',fanPhones)
-}
